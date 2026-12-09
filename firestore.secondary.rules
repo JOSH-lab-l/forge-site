@@ -1,0 +1,79 @@
+rules_version = '2';
+
+// Hardened Security Rules for the Secondary / Administrator-Records Firestore Database
+// IMPORTANT: Firestore Security Rules cannot read documents across separate Firestore
+// databases (`exists()` / `get()` only evaluate within the database hosting the rules).
+// Apply this ruleset to your second database via Firebase Console -> Firestore -> Rules
+// (or by adding its exact database ID to firebase.json).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function hasTokenEmail() {
+      return isSignedIn() &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string;
+    }
+
+    function hasValidAdminRecord() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        (
+          !('role' in get(/databases/$(database)/documents/admins/$(request.auth.uid)).data) ||
+          (
+            get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role is string &&
+            get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role.lower() in ['admin', 'super_admin']
+          )
+        );
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        (hasTokenEmail() && request.auth.token.email.lower() == 'tumwekwasejoshua1@gmail.com') ||
+        hasValidAdminRecord()
+      );
+    }
+
+    // Administrator registry: owners may read only their own record when email-verified;
+    // client writes remain strictly blocked to prevent privilege escalation.
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (
+        (isVerifiedUser() && request.auth.uid == adminId) ||
+        isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Legacy / Secondary user-submitted records (if any exist in this database):
+    // readable and manageable only by verified administrators.
+    match /membershipApplications/{applicationId} {
+      allow get: if isValidId(applicationId) && (
+        (isSignedIn() && (resource == null || resource.data.uid == request.auth.uid || applicationId == request.auth.uid)) ||
+        isAdmin()
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && resource.data.uid == request.auth.uid
+      );
+      allow write: if isAdmin();
+    }
+
+    match /contactEnquiries/{enquiryId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

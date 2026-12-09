@@ -1,0 +1,107 @@
+rules_version = '2';
+
+// Hardened Firebase Storage Security Rules for INNOVATION FORGE
+// Note: Firebase Storage Rules cannot directly query a custom named Firestore database
+// (e.g. ai-studio-3f7273fa-804e-4432-8311-66eff8a4e401). Admin writes are therefore
+// gated by verified primary administrator email or signed Firebase Auth admin claims.
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default-deny catch-all
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function hasTokenEmail() {
+      return isSignedIn() &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string;
+    }
+
+    function isStorageAdmin() {
+      return isVerifiedUser() && (
+        (hasTokenEmail() && request.auth.token.email.lower() == 'tumwekwasejoshua1@gmail.com') ||
+        ('admin' in request.auth.token && request.auth.token.admin == true) ||
+        ('role' in request.auth.token && request.auth.token.role is string && request.auth.token.role.lower() in ['admin', 'super_admin'])
+      );
+    }
+
+    function isValidFolderId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidFileName(fileName) {
+      return fileName is string &&
+        fileName.size() >= 1 &&
+        fileName.size() <= 160 &&
+        fileName.matches('^[a-zA-Z0-9_.\\-]+$');
+    }
+
+    function isValidUploadedImage(maxBytes) {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= maxBytes &&
+        request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'] &&
+        request.resource.metadata != null &&
+        request.resource.metadata.uploadedBy == request.auth.uid;
+    }
+
+    // Project cover photographs (max 5 MB)
+    match /projects/{projectId}/cover/{fileName} {
+      allow read: if true;
+      allow create, update: if isStorageAdmin() &&
+        isValidFolderId(projectId) &&
+        isValidFileName(fileName) &&
+        isValidUploadedImage(5 * 1024 * 1024);
+      allow delete: if isStorageAdmin() &&
+        isValidFolderId(projectId) &&
+        isValidFileName(fileName);
+    }
+
+    // Project gallery photographs (max 5 MB each)
+    match /projects/{projectId}/gallery/{fileName} {
+      allow read: if true;
+      allow create, update: if isStorageAdmin() &&
+        isValidFolderId(projectId) &&
+        isValidFileName(fileName) &&
+        isValidUploadedImage(5 * 1024 * 1024);
+      allow delete: if isStorageAdmin() &&
+        isValidFolderId(projectId) &&
+        isValidFileName(fileName);
+    }
+
+    // Team leader portraits (max 3 MB)
+    match /teamLeaders/{leaderId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isStorageAdmin() &&
+        isValidFolderId(leaderId) &&
+        isValidFileName(fileName) &&
+        isValidUploadedImage(3 * 1024 * 1024);
+      allow delete: if isStorageAdmin() &&
+        isValidFolderId(leaderId) &&
+        isValidFileName(fileName);
+    }
+
+    // Team member portraits (max 3 MB)
+    match /teamMembers/{memberId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isStorageAdmin() &&
+        isValidFolderId(memberId) &&
+        isValidFileName(fileName) &&
+        isValidUploadedImage(3 * 1024 * 1024);
+      allow delete: if isStorageAdmin() &&
+        isValidFolderId(memberId) &&
+        isValidFileName(fileName);
+    }
+  }
+}

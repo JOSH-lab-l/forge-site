@@ -1,0 +1,658 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and approved membership/track record keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Authentication UID"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Member display name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Authenticated account email"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Contact phone number"
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140,
+          "description": "University or organisation"
+        },
+        "background": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140,
+          "description": "Course or professional background"
+        },
+        "yearOfStudy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Current year of study where applicable"
+        },
+        "skills": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Technical and research skills"
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Short member bio"
+        },
+        "memberStatus": {
+          "type": "string",
+          "enum": ["PENDING", "ACTIVE", "SUSPENDED"],
+          "description": "Membership privilege state managed by administrators"
+        },
+        "assignedTracks": {
+          "type": "array",
+          "description": "Final innovation tracks assigned by an administrator (max 4)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "phone",
+        "organization",
+        "background",
+        "yearOfStudy",
+        "skills",
+        "bio",
+        "memberStatus",
+        "assignedTracks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MembershipApplication": {
+      "title": "MembershipApplication",
+      "description": "Membership and collaboration application keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Applicant Firebase Auth UID"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Applicant full name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Authenticated applicant email address"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30,
+          "description": "Phone number"
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "University or organisation"
+        },
+        "background": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Course or professional background"
+        },
+        "yearOfStudy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Current year of study, where applicable"
+        },
+        "skills": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400,
+          "description": "Skills and experience"
+        },
+        "introduction": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 1500,
+          "description": "Short personal introduction"
+        },
+        "motivation": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 1500,
+          "description": "Motivation for joining INNOVATION FORGE"
+        },
+        "preferredTracks": {
+          "type": "array",
+          "description": "1 to 4 preferred innovation tracks selected by applicant"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "APPROVED", "REJECTED"],
+          "description": "Application review decision"
+        },
+        "adminFeedback": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Administrator feedback or rejection reason"
+        },
+        "assignedTracks": {
+          "type": "array",
+          "description": "Final tracks assigned upon administrator review"
+        },
+        "reviewedByUid": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "Reviewing administrator UID"
+        },
+        "reviewedByEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Reviewing administrator email"
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when reviewed by administrator"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "phone",
+        "organization",
+        "background",
+        "yearOfStudy",
+        "skills",
+        "introduction",
+        "motivation",
+        "preferredTracks",
+        "status",
+        "adminFeedback",
+        "assignedTracks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Technology and innovation project showcased on INNOVATION FORGE",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Project display title"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "URL-safe project identifier"
+        },
+        "area": {
+          "type": "string",
+          "enum": [
+            "Artificial Intelligence",
+            "Internet of Things",
+            "Software Engineering",
+            "Research and Innovation"
+          ],
+          "description": "Primary innovation area"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Proposed",
+            "In Development",
+            "Ongoing",
+            "Completed",
+            "On Hold",
+            "Concept / Planning",
+            "In Research",
+            "Prototype Stage",
+            "Active Development"
+          ],
+          "description": "Current project stage"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 320,
+          "description": "Short project overview for cards"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 2500,
+          "description": "Full project description for detail page"
+        },
+        "problemStatement": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Practical problem being addressed"
+        },
+        "practicalApproach": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Engineering and research approach"
+        },
+        "technologies": {
+          "type": "array",
+          "description": "List of up to 12 technologies or frameworks"
+        },
+        "coverImage": {
+          "type": "object",
+          "description": "Optional Cloudinary cover photograph metadata (secure URL + publicId)"
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "Up to 10 Cloudinary gallery photograph metadata objects"
+        },
+        "isPlaceholder": {
+          "type": "boolean",
+          "description": "Optional placeholder flag (false for published real projects)"
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Controls whether the project is publicly visible"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the authenticated admin creator"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "area",
+        "status",
+        "summary",
+        "description",
+        "problemStatement",
+        "practicalApproach",
+        "technologies",
+        "isPublished",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TeamLeader": {
+      "title": "TeamLeader",
+      "description": "Official INNOVATION FORGE leadership profile managed by administrators",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "position": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "biography": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "expertise": { "type": "array" },
+        "photo": { "type": "object" },
+        "links": { "type": "object" },
+        "displayOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "isVisible": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "position",
+        "department",
+        "biography",
+        "expertise",
+        "links",
+        "displayOrder",
+        "isActive",
+        "isVisible",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Public INNOVATION FORGE team member profile separate from Auth/membership records",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "roleTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "assignedProjects": { "type": "array" },
+        "biography": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "skills": { "type": "array" },
+        "photo": { "type": "object" },
+        "links": { "type": "object" },
+        "displayOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "isVisible": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "roleTitle",
+        "department",
+        "assignedProjects",
+        "biography",
+        "skills",
+        "links",
+        "displayOrder",
+        "isActive",
+        "isVisible",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Official organizational announcement published by administrators",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Announcement headline"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["General", "Workshop", "Research", "Track Update", "Community"],
+          "description": "Announcement category"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2500,
+          "description": "Announcement body text"
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Controls member and public visibility"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Publishing administrator UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "content",
+        "isPublished",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable website information managed by administrators",
+      "type": "object",
+      "properties": {
+        "communityNotice": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Organizational community notice or highlight"
+        },
+        "contactEmailDisplay": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Displayed official contact email or placeholder"
+        },
+        "hubLocationDisplay": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Displayed hub location or placeholder"
+        },
+        "memberWelcomeNote": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Welcome guidance shown in the Member Dashboard"
+        },
+        "socialLinks": {
+          "type": "object",
+          "description": "Official organization social media URLs and enabled toggles keyed by platform ID (facebook, instagram, linkedin, x, youtube, tiktok, whatsapp, gmail)"
+        },
+        "websiteImages": {
+          "type": "object",
+          "description": "Optional Cloudinary-hosted website visuals (heroBanner, aboutVisual, companyLogo)"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Updating administrator UID"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "communityNotice",
+        "contactEmailDisplay",
+        "hubLocationDisplay",
+        "memberWelcomeNote",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ContactEnquiry": {
+      "title": "ContactEnquiry",
+      "description": "Contact and collaboration enquiry submitted on the Contact page",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Sender full name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Sender email address"
+        },
+        "enquiryType": {
+          "type": "string",
+          "enum": [
+            "Collaboration Enquiry",
+            "Research Partnership",
+            "Community & Mentorship",
+            "General Question"
+          ],
+          "description": "Nature of the enquiry"
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140,
+          "description": "Optional school, lab, or partner organization"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Detailed enquiry message"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received", "reviewed", "resolved"],
+          "description": "Enquiry triage status"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "enquiryType",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator identity document",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified administrator email"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Fixed admin role marker"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Provision timestamp"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles, membership status, and administrator-assigned tracks keyed by Firebase Auth UID"
+    },
+    "/membershipApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/MembershipApplication" },
+      "description": "Membership applications keyed by applicant UID; applicants may create once and read their own record, only admins may review, approve, reject, or assign tracks"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Showcase projects readable when published (or by admins) and managed exclusively by verified administrators"
+    },
+    "/teamLeaders/{leaderId}": {
+      "schema": { "$ref": "#/entities/TeamLeader" },
+      "description": "Organizational team leaders readable when visible/active and managed exclusively by verified administrators"
+    },
+    "/teamMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Public team members directory separate from authentication accounts, managed exclusively by verified administrators"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Organizational announcements readable when published (or by admins) and managed exclusively by verified administrators"
+    },
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Editable website information managed by verified administrators"
+    },
+    "/contactEnquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/ContactEnquiry" },
+      "description": "PII-protected contact and collaboration enquiries; only admins may read or update"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator registry for RBAC lookups"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-forge-void: #050A14;
+  --color-forge-navy: #0B1221;
+  --color-forge-surface: #101A2E;
+  --color-forge-border: rgba(148, 163, 184, 0.14);
+  --color-forge-blue: #2563EB;
+  --color-forge-blue-bright: #3B82F6;
+  --color-forge-orange: #FF6B00;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #050A14;
+    color: #F8FAFC;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+/* Subtle architectural grid and optical smoothing */
+.forge-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.forge-radial-glow {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(37, 99, 235, 0.16) 0%, rgba(5, 10, 20, 0) 100%),
+    radial-gradient(35% 30% at 85% 20%, rgba(255, 107, 0, 0.08) 0%, rgba(5, 10, 20, 0) 100%);
+}
+
+@keyframes forge-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.animate-forge-drift {
+  animation: forge-drift 9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-forge-drift {
+    animation: none;
+  }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+}
